@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Manager</title>
+  <meta name="description" content="Futuristic dark-mode Prompt Manager – save, edit, copy and export your AI prompts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── Animated background blobs ─── -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <div class="app">
+
+    <!-- ════════ SIDEBAR ════════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <line x1="10" y1="9" x2="8" y2="9"/>
+          </svg>
+          <h1>Prompt<span>Manager</span></h1>
+        </div>
+        <button class="btn btn-new" id="btn-new" title="Novi prompt">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Novi
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Pretraži promptove…" autocomplete="off" />
+      </div>
+
+      <ul class="prompt-list" id="prompt-list">
+        <!-- populated by JS -->
+      </ul>
+
+      <div class="sidebar-footer">
+        <span id="prompt-count">0 promptova</span>
+      </div>
+    </aside>
+
+    <!-- ════════ MAIN PANEL ════════ -->
+    <main class="main" id="main">
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <h2>Nema izabranog prompta</h2>
+        <p>Izaberi prompt sa leve strane ili klikni <strong>Novi</strong> da napraviš novi.</p>
+      </div>
+
+      <!-- Editor (hidden until a prompt is selected) -->
+      <div class="editor" id="editor" style="display:none;">
+        <div class="editor-toolbar">
+          <input
+            type="text"
+            class="title-input"
+            id="title-input"
+            placeholder="Unesi naslov prompta…"
+            maxlength="120"
+          />
+          <div class="toolbar-actions">
+            <button class="btn btn-icon" id="btn-copy" title="Kopiraj u clipboard">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span class="btn-label">Kopiraj</span>
+            </button>
+            <button class="btn btn-icon btn-danger" id="btn-delete" title="Obriši prompt">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/><path d="M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              </svg>
+              <span class="btn-label">Obriši</span>
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          class="prompt-textarea"
+          id="prompt-textarea"
+          placeholder="Piši svoj prompt ovde…"
+          spellcheck="false"
+        ></textarea>
+
+        <div class="editor-footer">
+          <span class="char-count" id="char-count">0 karaktera</span>
+          <span class="save-status" id="save-status">Sačuvano ✓</span>
+        </div>
+      </div>
+
+      <!-- Bottom action bar -->
+      <div class="action-bar" id="action-bar">
+        <button class="btn btn-export" id="btn-export" title="Eksportuj sve promptove">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Eksportuj sve (.json)
+        </button>
+        <button class="btn btn-import" id="btn-import" title="Importuj promptove iz fajla">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Importuj
+        </button>
+        <input type="file" id="import-file" accept=".json,.txt" style="display:none" />
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
